@@ -13,6 +13,13 @@
     $$(".nav__links a").forEach((a) => a.addEventListener("click", () => set(false)));
   }
 
+  /* Lift the header off the page once scrolled, so it never blends into light sections. */
+  if (nav) {
+    const markScrolled = () => nav.classList.toggle("nav--scrolled", scrollY > 8);
+    addEventListener("scroll", markScrolled, { passive: true });
+    markScrolled();
+  }
+
   /* Match the header wordmark to the page surface behind the transparent nav. */
   const navLogo = nav && $(".logo__adaptive", nav);
   if (navLogo) {
