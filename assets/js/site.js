@@ -106,11 +106,23 @@
     lb.addEventListener("close", () => img.removeAttribute("src"));
   }
 
-  /* Contact form → WhatsApp or email with the brief pre-filled (no backend required) */
+  /* Forms → Google Sheet.
+     Paste the Apps Script web app URL (ends in /exec) below; setup steps are in
+     integrations/google-sheet-apps-script.gs. Left empty, the forms behave exactly as before. */
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbyQYSQ8wLqsT7ZGh6AaTHkVK8BJHNwv9O9D8avYiQNsS5UocV4ag6UCxraiLFjzOJz7gQ/exec";
+  const saveToSheet = (fields) => {
+    if (!SHEET_URL || fields.website) return false;
+    try {
+      fetch(SHEET_URL, { method: "POST", mode: "no-cors", keepalive: true,
+        body: new URLSearchParams({ ...fields, page: location.pathname }) });
+      return true;
+    } catch (_) { return false; }
+  };
+
+  /* Contact form → saved to the sheet, then WhatsApp or email with the brief pre-filled */
   const form = $("#brief");
   if (form) {
-    const compose = () => {
-      const d = new FormData(form);
+    const compose = (d) => {
       const services = d.getAll("services").join(", ") || "Not sure yet";
       return [
         `Hi BEINTOX, I'd like to discuss a project.`, ``,
@@ -125,27 +137,43 @@
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!form.reportValidity()) return;
+      const d = new FormData(form);
       const via = e.submitter && e.submitter.value === "email" ? "email" : "whatsapp";
-      const text = compose();
+      saveToSheet({
+        form: "enquiry", via,
+        name: d.get("name") || "", business: d.get("business") || "", contact: d.get("contact") || "",
+        services: d.getAll("services").join(", "), timeline: d.get("timeline") || "",
+        message: d.get("message") || "", website: d.get("website") || "",
+      });
+      const text = compose(d);
       const url = via === "email"
-        ? `mailto:${form.dataset.email}?subject=${encodeURIComponent("Project enquiry — " + (new FormData(form).get("business") || new FormData(form).get("name")))}&body=${encodeURIComponent(text)}`
+        ? `mailto:${form.dataset.email}?subject=${encodeURIComponent("Project enquiry — " + (d.get("business") || d.get("name")))}&body=${encodeURIComponent(text)}`
         : `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`;
       if (via === "email") location.href = url; else window.open(url, "_blank", "noopener");
     });
   }
 
-  /* Newsletter requests open a prefilled email to the BEINTOX inbox. */
-  const subscribeForm = $(".subscribe-form");
-  if (subscribeForm) {
+  /* Newsletter → saved to the sheet; without a sheet URL it falls back to a prefilled email. */
+  $$(".subscribe-form").forEach((subscribeForm) => {
     subscribeForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!subscribeForm.reportValidity()) return;
-      const email = new FormData(subscribeForm).get("email");
+      const d = new FormData(subscribeForm);
+      const email = d.get("email");
+      if (saveToSheet({ form: "newsletter", email, website: d.get("website") || "" })) {
+        const btn = $("button[type=submit]", subscribeForm);
+        const label = btn.innerHTML;
+        subscribeForm.reset();
+        btn.textContent = "Subscribed ✓";
+        btn.disabled = true;
+        setTimeout(() => { btn.innerHTML = label; btn.disabled = false; }, 4000);
+        return;
+      }
       const subject = encodeURIComponent("BEINTOX newsletter subscription");
       const body = encodeURIComponent(`Please add ${email} to the BEINTOX newsletter.`);
       location.href = `mailto:${subscribeForm.dataset.email}?subject=${subject}&body=${body}`;
     });
-  }
+  });
 
   /* Home page work reel: pause, step through cards and open a full-screen player. */
   const workReel = $("[data-work-reel]");
