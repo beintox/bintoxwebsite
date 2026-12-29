@@ -1650,3 +1650,14 @@ h3, .h3 { font-family: var(--f-sans); font-size: var(--h3) !important; font-weig
   .work-lightbox video { max-width: 100dvw; max-height: 100dvh; }
   .work-lightbox__close { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
 }
+
+/* Services: Performance Marketing + SEO video cards match the Photography
+   card (.svc-anim: width min(100%,440px), aspect-ratio 4/5 => 440x550 desktop).
+   Append-only override; other service cards/slides untouched. */
+.service-offering__visual--seo-video { justify-self: center; width: min(100%, 440px); }
+.service-offering__video { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 28px; background: #1F1F1F; box-shadow: 0 24px 60px -40px rgba(31, 31, 31, .48); }
+@media (max-width: 860px) {
+  .service-offering__visual--seo-video, #seo .service-offering__visual--seo-video { width: min(100%, 440px); margin-inline: auto; }
+  .service-offering__video { border-radius: 24px; }
+}
+@media (max-width: 420px) { .service-offering__video { border-radius: 22px; } }
