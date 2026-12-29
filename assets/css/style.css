@@ -1661,3 +1661,47 @@ h3, .h3 { font-family: var(--f-sans); font-size: var(--h3) !important; font-weig
   .service-offering__video { border-radius: 24px; }
 }
 @media (max-width: 420px) { .service-offering__video { border-radius: 22px; } }
+
+/* ---------- Services funnel: mobile layout + scroll animation (2026-12-29) ----------
+   Append-only, max-width only: desktop untouched. The existing
+   marketing-funnel.js drives .is-active on stages/metrics and the yellow
+   SVG fill clips from scroll progress; these rules make that movement
+   visible on phones and fix the cramped/overlapping screenshot layout. */
+@media (max-width: 767px) {
+  /* Solid header so page text no longer shows through behind the logo. */
+  .nav { background: rgba(248, 246, 242, .96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); box-shadow: 0 10px 28px -22px rgba(31, 31, 31, .45); }
+}
+@media (max-width: 600px) {
+  .marketing-funnel { min-height: 260svh; }
+  .marketing-funnel__sticky { top: 72px; height: calc(100svh - 72px); padding: 14px 18px 36px; align-items: stretch; }
+  .marketing-funnel__layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); align-content: stretch; gap: 12px; height: 100%; }
+  .marketing-funnel__eyebrow { justify-self: start; }
+  .marketing-funnel__copy h2 { margin: 2px 0 0; font-size: clamp(36px, 10vw, 46px) !important; line-height: 1.02; }
+  /* Clean 2x2 step cards: no overlap, room for "Optimize". */
+  .funnel__stages { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .funnel__stage { grid-template-columns: 34px minmax(0, 1fr); gap: 2px 10px; min-height: 60px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, .55); opacity: .68; transition: opacity 320ms var(--ease), transform 320ms var(--ease), background 320ms var(--ease), border-color 320ms var(--ease), box-shadow 320ms var(--ease); }
+  .funnel__stage-number { width: 34px; height: 34px; }
+  .funnel__stage strong { font-size: 16px; line-height: 1.15; white-space: nowrap; }
+  .funnel__stage small { font-size: 9.5px; }
+  /* Scroll-driven: active step lifts and turns yellow as you scroll down. */
+  .funnel__stage.is-active { opacity: 1; transform: translateY(-2px); border-color: var(--funnel-accent); background: rgba(212, 160, 23, .16); box-shadow: 0 14px 28px -20px rgba(212, 160, 23, .8); }
+  /* Funnel fills the remaining sticky height, centered, full width. */
+  .funnel__visual { width: min(100%, 440px); height: 100%; min-height: 280px; aspect-ratio: auto; justify-self: center; align-self: stretch; transform: scale(.985); transition: transform 500ms var(--ease); }
+  .marketing-funnel.is-progressing .funnel__visual { transform: scale(1); }
+  .marketing-funnel.is-progressing .marketing-funnel__eyebrow i { animation: funnel-dot-pulse 1.6s ease-in-out infinite; }
+  .funnel__metric { width: 62%; opacity: .5; transform: translate(-50%, 6px); transition: opacity 320ms var(--ease), transform 320ms var(--ease); }
+  .funnel__metric:nth-child(1) { top: 4%; }
+  .funnel__metric:nth-child(2) { top: 28%; }
+  .funnel__metric:nth-child(3) { top: 52%; }
+  .funnel__metric:nth-child(4) { top: 76%; }
+  .funnel__metric.is-active { opacity: 1; transform: translate(-50%, 0); }
+  .funnel__metric-label { transition: background 320ms var(--ease), box-shadow 320ms var(--ease); }
+  .funnel__metric.is-active .funnel__metric-label { background: var(--funnel-accent); box-shadow: 0 10px 22px -14px rgba(212, 160, 23, .9); }
+  .funnel__metric strong { font-size: clamp(30px, 8.5vw, 42px); }
+  .funnel__note { left: 0; right: 0; bottom: -27px; justify-content: center; text-align: center; }
+}
+@keyframes funnel-dot-pulse { 50% { box-shadow: 0 0 0 9px rgba(212, 160, 23, .12); } }
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .funnel__stage, .funnel__visual, .funnel__metric, .funnel__metric-label { transition: none; }
+  .marketing-funnel.is-progressing .marketing-funnel__eyebrow i { animation: none; }
+}
