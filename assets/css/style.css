@@ -1580,3 +1580,73 @@ h3, .h3 { font-family: var(--f-sans); font-size: var(--h3) !important; font-weig
 
 /* Spam trap for form bots: never shown to people */
 .hp-field { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* ---------- Mobile optimization pass (2026-12-29) ----------
+   Append-only, max-width queries only: desktop rules above are untouched.
+   Fixes: horizontal overflow, <44px tap targets, iOS input zoom,
+   small reading text, nav menu height, work-reel/lightbox sizing. */
+@media (max-width: 1024px) {
+  /* overflow-x:clip (vs hidden on body alone) stops sideways scroll from
+     100vw/full-bleed blocks without creating a scroll container, so the
+     sticky subnav, funnel and client-video cards keep sticking. */
+  html, body { overflow-x: clip; }
+  html { scroll-padding-top: 88px; }
+  .subnav { top: 72px; }
+  .nav__toggle { width: 44px; height: 44px; right: max(12px, env(safe-area-inset-right)); }
+  .nav__links { max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; }
+  .nav__links a { display: flex; align-items: center; min-height: 48px; }
+  img, video, iframe { max-width: 100%; }
+  video { height: auto; }
+  .work-lightbox video { height: auto; }
+  pre, table { display: block; max-width: 100%; overflow-x: auto; }
+  h1, h2, h3, .prose p, .lead { overflow-wrap: break-word; }
+  .footer__contact a, .clist b { overflow-wrap: anywhere; }
+  a, button, summary, label, input, select, textarea { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .reel--work, .rc--work { touch-action: pan-y; }
+  .wa { right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 767px) {
+  /* Tap targets: everything interactive reaches 44px tall/wide. */
+  .btn { height: auto; min-height: 46px; max-width: 100%; padding-block: 10px; white-space: normal; text-align: center; }
+  .btn--s { height: auto; min-height: 44px; padding-block: 8px; }
+  .link { position: relative; }
+  .link::after { content: ""; position: absolute; inset: -12px -4px; }
+  .card__go, .svc3__see, .contact__quick a { min-height: 44px; align-items: center; }
+  .chips span { display: inline-flex; align-items: center; min-height: 44px; }
+  .crumbs { flex-wrap: wrap; font-size: 13px; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
+  .footer { font-size: 14px; }
+  .footer__column ul { gap: 2px; }
+  .footer__column a { min-height: 44px; }
+  .footer__bar { font-size: 13px; }
+  .footer__top-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px; }
+  .footer__social-links a, .founder__socials a { width: 44px; height: 44px; }
+  .lb__bar { height: auto; min-height: 60px; }
+  .lb button { width: 44px; height: 44px; flex: none; }
+  .ig__btn { height: 44px; }
+  .skip { padding: 12px 16px; }
+  /* 16px form text stops iOS Safari auto-zooming on focus; 48px fields. */
+  .field input, .field select, .field textarea, .subscribe-form input { font-size: 16px; min-height: 48px; }
+  .form__note { font-size: 13px; }
+  /* Reading text that was 11-13px on phones. */
+  .client-video__body p { font-size: 14px; }
+  .faq details p { font-size: 15px; }
+  .kpi p { font-size: 12.5px; }
+  .tms--editorial .tm figcaption small { font-size: 12px; }
+  /* Headlines that could force overflow on ~320px screens. */
+  .contact__headline { font-size: clamp(54px, 16vw, 112px); }
+  body.page-services .marketing-funnel__copy h2 { white-space: normal; }
+}
+@media (max-width: 560px) {
+  .logo svg { max-width: calc(100vw - 118px); }
+  .hero__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .hero__facts dd { overflow-wrap: break-word; }
+  .tm { width: min(300px, calc(100vw - 32px)); }
+  .btns .btn { flex: 1 1 auto; }
+}
+@media (max-width: 480px) {
+  .rc--case { width: min(320px, 86vw); }
+  .rc--post { width: min(260px, 82vw); }
+  .work-lightbox video { max-width: 100dvw; max-height: 100dvh; }
+  .work-lightbox__close { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+}
